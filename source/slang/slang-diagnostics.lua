@@ -891,6 +891,13 @@ err(
     span { loc = "location", message = "cannot use 'const' as a type modifier" }
 )
 
+err(
+    "modifier-not-allowed-on-type",
+    20019,
+    "modifier not allowed on type",
+    span { loc = "modifier:Modifier", message = "modifier '~modifier' is not allowed on types." }
+)
+
 warning(
     "unintended-empty-statement",
     20101,
