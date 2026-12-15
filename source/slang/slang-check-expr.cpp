@@ -7964,6 +7964,12 @@ Expr* SemanticsExprVisitor::visitModifiedTypeExpr(ModifiedTypeExpr* expr)
         auto modifiedType = m_astBuilder->getModifiedType(baseType, modifierVals);
         expr->type = m_astBuilder->getTypeType(modifiedType);
     }
+    else
+    {
+        // All the modifiers were invalid and have been diagnosed; recover by
+        // falling back to the unmodified base type.
+        expr->type = m_astBuilder->getTypeType(baseType ? baseType : m_astBuilder->getErrorType());
+    }
     return expr;
 }
 
@@ -7992,10 +7998,7 @@ Val* SemanticsExprVisitor::checkTypeModifier(Modifier* modifier, Type* type)
     }
     else
     {
-        // TODO: more complete error message here
-        getSink()->diagnose(Diagnostics::Unexpected{
-            .message = "unknown type modifier in semantic checking",
-            .location = modifier->loc});
+        getSink()->diagnose(Diagnostics::ModifierNotAllowedOnType{.modifier = modifier});
         return nullptr;
     }
 }

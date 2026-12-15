@@ -9748,23 +9748,6 @@ static NodeBase* parseSharedModifier(Parser* parser, void* /*userData*/)
     return modifier;
 }
 
-static NodeBase* parseVolatileModifier(Parser* parser, void* /*userData*/)
-{
-    ModifierListBuilder listBuilder;
-
-    auto hlslMod = parser->astBuilder->create<HLSLVolatileModifier>();
-    hlslMod->keywordName = getName(parser, "volatile");
-    hlslMod->loc = parser->tokenReader.peekLoc();
-    listBuilder.add(hlslMod);
-
-    auto glslMod = parser->astBuilder->create<GLSLVolatileModifier>();
-    glslMod->keywordName = getName(parser, "volatile");
-    glslMod->loc = parser->tokenReader.peekLoc();
-    listBuilder.add(glslMod);
-
-    return listBuilder.getFirst();
-}
-
 static NodeBase* parseCoherentModifier(Parser* parser, void* /*userData*/)
 {
     ModifierListBuilder listBuilder;
@@ -10228,7 +10211,9 @@ static const SyntaxParseInfo g_parseSyntaxEntries[] = {
     _makeParseModifier("groupshared", getSyntaxClass<HLSLGroupSharedModifier>()),
     _makeParseModifier("static", getSyntaxClass<HLSLStaticModifier>()),
     _makeParseModifier("uniform", getSyntaxClass<HLSLUniformModifier>()),
-    _makeParseModifier("volatile", parseVolatileModifier),
+    // `volatile` is a GLSL memory qualifier with no Slang/HLSL semantics;
+    // semantic checking rejects it outside of GLSL input.
+    _makeParseModifier("volatile", getSyntaxClass<GLSLVolatileModifier>()),
     _makeParseModifier("coherent", parseCoherentModifier),
     _makeParseModifier("restrict", parseRestrictModifier),
     _makeParseModifier("readonly", parseReadonlyModifier),

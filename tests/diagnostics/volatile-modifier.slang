@@ -7,17 +7,20 @@
 // "unexpected condition encountered in Slang compiler:
 //  unknown type modifier in semantic checking".
 typedef volatile int VInt;
-//diag:        ^^^^^^^^ modifier 'volatile' is not allowed on types.
+//diag: ^^^^^^^^ modifier not allowed on type
+//diag: ^^^^^^^^ modifier 'volatile' is not allowed on types.
 
 // A declaration position; this used to be silently accepted and ignored.
 static volatile int g;
-//diag:     ^^^^^^^^ modifier 'volatile' is not allowed here.
+//diag:^^^^^^^^ modifier not allowed
+//diag:^^^^^^^^ modifier 'volatile' is not allowed here.
 
 // A `let` type position; this used to crash with the same ICE.
 [shader("vertex")]
 float4 main() : SV_Position
 {
     let x : volatile int = 1;
-    //diag:            ^^^^^^^^ modifier 'volatile' is not allowed on types.
+//diag:     ^^^^^^^^ modifier not allowed on type
+//diag:     ^^^^^^^^ modifier 'volatile' is not allowed on types.
     return float4(float(x), 0, 0, 1);
 }

@@ -1463,7 +1463,6 @@ ASTNodeType getModifierConflictGroupKind(ASTNodeType modifierType)
     case ASTNodeType::HLSLColumnMajorLayoutModifier:
     case ASTNodeType::GLSLRowMajorLayoutModifier:
     case ASTNodeType::HLSLEffectSharedModifier:
-    case ASTNodeType::HLSLVolatileModifier:
     case ASTNodeType::GLSLPrecisionModifier:
     case ASTNodeType::HLSLGroupSharedModifier:
         return modifierType;
@@ -1540,9 +1539,14 @@ bool isModifierAllowedOnDecl(bool isGLSLInput, ASTNodeType modifierType, Decl* d
         return (as<VarDeclBase>(decl) && isGlobalDecl(decl)) || as<ParamDecl>(decl) ||
                as<GLSLInterfaceBlockDecl>(decl);
 
+    case ASTNodeType::GLSLVolatileModifier:
+        // `volatile` is a GLSL memory qualifier with no Slang/HLSL semantics.
+        // Outside of GLSL input, reject it instead of silently accepting it.
+        if (!isGLSLInput)
+            return false;
+        [[fallthrough]];
     case ASTNodeType::GLSLWriteOnlyModifier:
     case ASTNodeType::GLSLReadOnlyModifier:
-    case ASTNodeType::GLSLVolatileModifier:
     case ASTNodeType::GLSLRestrictModifier:
         if (isGLSLInput)
             return (as<VarDeclBase>(decl) && (isGlobalDecl(decl)) || as<ParamDecl>(decl) ||
@@ -1553,7 +1557,6 @@ bool isModifierAllowedOnDecl(bool isGLSLInput, ASTNodeType modifierType, Decl* d
             as<GLSLInterfaceBlockDecl>(decl));
 
     case ASTNodeType::GloballyCoherentModifier:
-    case ASTNodeType::HLSLVolatileModifier:
         if (isGLSLInput)
             return as<VarDecl>(decl) &&
                        (isGlobalDecl(decl) || as<StructDecl>(getParentDecl(decl)) ||
